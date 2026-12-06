@@ -1,7 +1,7 @@
 [versions]
 agp = "9.2.1"
 coreKtx = "1.19.1"
-junit = "4.13.2"
+junit = "5.14.4"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 appcompat = "1.8.0"
@@ -9,12 +9,11 @@ coroutines = "1.11.0"
 mockk = "1.14.13"
 turbine = "1.2.1"
 kotest = "6.2.7"
-robolectric = "4.18.1"
+robolectric = "4.19-beta-1"
 detekt = "1.23.8"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
-junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -24,14 +23,16 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 kotest = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
-robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric"}
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-junit-platform = { module = "org.robolectric:junit-platform", version.ref = "robolectric" }
 detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
+junit = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 
 [bundles]
-tests = ["junit", "mockk", "turbine", "kotest", "robolectric", "coroutines-test"]
+tests = ["junit", "mockk", "turbine", "kotest", "robolectric", "robolectric-junit-platform", "coroutines-test"]
 tests-android = ["androidx-junit", "androidx-espresso-core"]
 coroutines = ["coroutines-core", "coroutines-android"]
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }
-detekt = {id = "io.gitlab.arturbosch.detekt", version.ref = "detekt"}
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
