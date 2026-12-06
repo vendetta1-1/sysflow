@@ -1,0 +1,79 @@
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    threshold: 15
+
+naming:
+  BooleanPropertyNaming:
+    active: true
+    allowedPattern: '^(is|has|are)'
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  UnnecessaryLet:
+    active: true
+
+formatting:
+  Indentation:
+    active: true
+    indentSize: 4
+  MaximumLineLength:
+    active: true
+    maxLineLength: 120
+  NoMultipleSpaces:
+    active: true
+  NoTrailingSpaces:
+    active: true
+  NoSemicolons:
+    active: true
+  NoConsecutiveBlankLines:
+    active: true
+  NoEmptyClassBody:
+    active: true
+  NoUnusedImports:
+    active: true
+  NoWildcardImports:
+    active: true
+  ImportOrdering:
+    active: true
+  Filename:
+    active: true
+  PackageName:
+    active: true
+  FinalNewline:
+    active: true
+  SpacingAroundComma:
+    active: true
+  SpacingAroundColon:
+    active: true
+  SpacingAroundCurly:
+    active: true
+  SpacingAroundDot:
+    active: true
+  SpacingAroundDoubleColon:
+    active: true
+  SpacingAroundKeyword:
+    active: true
+  SpacingAroundOperators:
+    active: true
+  SpacingAroundParens:
+    active: true
+  SpacingAroundRangeOperator:
+    active: true
+  SpacingAroundUnaryOperator:
+    active: true
+  SpacingBetweenFunctionNameAndOpeningParenthesis:
+    active: true
+  SpacingBetweenDeclarationsWithAnnotations:
+    active: true
+  SpacingBetweenDeclarationsWithComments:
+    active: true
+  TrailingCommaOnCallSite:
+    active: true
+    useTrailingCommaOnCallSite: true
+  TrailingCommaOnDeclarationSite:
+    active: true
+    useTrailingCommaOnDeclarationSite: true
