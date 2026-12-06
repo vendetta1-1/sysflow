@@ -4,18 +4,18 @@ import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import io.kotest.matchers.shouldBe
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.junit.jupiter.RobolectricExtension
 
-@RunWith(RobolectricTestRunner::class)
+@ExtendWith(RobolectricExtension::class)
 class BatteryReceiverTest {
 
     private lateinit var context: Context
 
-    @Before
+    @BeforeEach
     fun setup() {
         context = RuntimeEnvironment.getApplication()
     }
