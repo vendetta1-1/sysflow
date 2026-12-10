@@ -3,12 +3,31 @@ package com.sysflow.sysflow
 import android.content.Context
 import com.sysflow.sysflow.battery.BatteryState
 import com.sysflow.sysflow.battery.flow.batteryFlow
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.StateFlow
 
 val Context.sysFlow: SysFlow
-    get() = SysFlow(applicationContext)
+    get() = SysFlow.get(this)
 
-class SysFlow internal constructor(context: Context) {
+class SysFlow internal constructor(
+    context: Context,
+    private val scope: CoroutineScope,
+) {
 
-    val battery: Flow<BatteryState> = context.batteryFlow()
+    val battery: StateFlow<BatteryState> = context.batteryFlow(scope)
+
+    companion object {
+        @Volatile
+        private var instance: SysFlow? = null
+
+        internal fun get(context: Context): SysFlow =
+            instance ?: synchronized(this) {
+                instance ?: SysFlow(
+                    context = context.applicationContext,
+                    scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()),
+                ).also { instance = it }
+            }
+    }
 }
