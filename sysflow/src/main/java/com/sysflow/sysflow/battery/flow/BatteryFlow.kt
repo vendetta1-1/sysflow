@@ -20,7 +20,7 @@ internal fun Context.batteryFlow(
     BatteryState(
         percent = battery.percent,
         isCharging = battery.isCharging,
-        isEconomy = powerSaveMode,
+        isPowerSaveMode = powerSaveMode,
     )
 }.stateIn(
     scope = scope,
@@ -28,7 +28,7 @@ internal fun Context.batteryFlow(
     initialValue = readBatteryState(),
 )
 
-internal fun Context.readBatteryState(): BatteryState {
+private fun Context.readBatteryState(): BatteryState {
     val batteryManager = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
     val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
     return BatteryState(
@@ -37,6 +37,6 @@ internal fun Context.readBatteryState(): BatteryState {
             scale = 100,
         ),
         isCharging = batteryManager.isCharging,
-        isEconomy = powerManager.isPowerSaveMode,
+        isPowerSaveMode = powerManager.isPowerSaveMode,
     )
 }

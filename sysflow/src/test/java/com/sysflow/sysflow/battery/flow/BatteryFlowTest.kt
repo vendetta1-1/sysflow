@@ -56,12 +56,12 @@ class BatteryFlowTest {
     }
 
     @Test
-    fun `isEconomy is true when power save mode is enabled`() = runTest {
+    fun `isPowerSaveMode is true when power save mode is enabled`() = runTest {
         shadowOf(powerManager).setIsPowerSaveMode(true)
 
         withBatteryFlow { flow ->
             flow.test {
-                awaitItem().isEconomy shouldBe true
+                awaitItem().isPowerSaveMode shouldBe true
                 cancelAndIgnoreRemainingEvents()
             }
         }
@@ -102,16 +102,16 @@ class BatteryFlowTest {
     }
 
     @Test
-    fun `updates isEconomy on power save mode broadcast`() = runTest {
+    fun `updates isPowerSaveMode on power save mode broadcast`() = runTest {
         withBatteryFlow { flow ->
             flow.test {
-                awaitItem().isEconomy shouldBe false
+                awaitItem().isPowerSaveMode shouldBe false
 
                 shadowOf(powerManager).setIsPowerSaveMode(true)
                 context.sendBroadcast(Intent(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
                 shadowOf(Looper.getMainLooper()).idle()
 
-                awaitItem().isEconomy shouldBe true
+                awaitItem().isPowerSaveMode shouldBe true
                 cancelAndIgnoreRemainingEvents()
             }
         }
