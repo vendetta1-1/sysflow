@@ -9,6 +9,7 @@ import android.os.PowerManager
 import app.cash.turbine.test
 import com.sysflow.sysflow.battery.BatteryPercent
 import com.sysflow.sysflow.battery.BatteryState
+import com.sysflow.sysflow.network.NetworkState
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,7 +64,7 @@ class SysFlowTest {
             SysFlow(context, scope).battery.value shouldBe BatteryState(
                 percent = BatteryPercent.fromRaw(rawLevel = 42, scale = 100),
                 isCharging = true,
-                isEconomy = true,
+                isPowerSaveMode = true,
             )
         } finally {
             scope.cancel()
@@ -132,6 +133,19 @@ class SysFlowTest {
             runCurrent()
 
             shadowOf(application).registeredReceivers.isEmpty() shouldBe true
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `network state is exposed`() = runTest {
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
+        try {
+            SysFlow(context, scope).network.value shouldBe NetworkState(
+                isConnected = true,
+                hasInternet = false,
+            )
         } finally {
             scope.cancel()
         }
