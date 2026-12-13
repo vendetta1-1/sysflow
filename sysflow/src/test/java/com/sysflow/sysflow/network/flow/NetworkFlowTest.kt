@@ -26,6 +26,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.junit.jupiter.RobolectricExtension
 import org.robolectric.shadows.ShadowNetworkCapabilities
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
@@ -135,12 +136,12 @@ class NetworkFlowTest {
                 cancelAndIgnoreRemainingEvents()
             }
 
-            advanceTimeBy(5_001)
+            advanceTimeBy(5_001.milliseconds)
             runCurrent()
 
             setInternetCapabilities()
 
-            val fresh = withTimeoutOrNull(1_000) { flow.first { it.hasInternet } }
+            val fresh = withTimeoutOrNull(1_000.milliseconds) { flow.first { it.hasInternet } }
 
             fresh shouldBe NetworkState(
                 isConnected = true,
@@ -168,3 +169,4 @@ class NetworkFlowTest {
         }
     }
 }
+
