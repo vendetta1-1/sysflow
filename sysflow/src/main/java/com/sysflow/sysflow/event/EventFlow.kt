@@ -16,8 +16,10 @@ internal fun eventsFlow(
     battery: StateFlow<BatteryState>,
     network: StateFlow<NetworkState>,
 ): SharedFlow<SystemEvent> = merge(
-    networkEventFlow(network),
-    batteryEventFlow(battery),
+    flows = arrayOf(
+        networkEventFlow(network),
+        batteryEventFlow(battery)
+    ),
 ).shareIn(
     scope = scope,
     started = SharingStarted.WhileSubscribed(5_000),

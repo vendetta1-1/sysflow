@@ -14,9 +14,5 @@ fun networkEventFlow(
     .distinctUntilChanged()
     .drop(1)
     .map { isOnline ->
-        if (isOnline) {
-            NetworkEvent.NetworkRestored
-        } else {
-            NetworkEvent.NetworkLost
-        }
+        if (isOnline) NetworkEvent.NetworkRestored else NetworkEvent.NetworkLost
     }
