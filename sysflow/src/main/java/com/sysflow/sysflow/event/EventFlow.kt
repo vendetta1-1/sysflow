@@ -18,7 +18,7 @@ internal fun eventsFlow(
 ): SharedFlow<SystemEvent> = merge(
     flows = arrayOf(
         networkEventFlow(network),
-        batteryEventFlow(battery)
+        batteryEventFlow(battery),
     ),
 ).shareIn(
     scope = scope,
