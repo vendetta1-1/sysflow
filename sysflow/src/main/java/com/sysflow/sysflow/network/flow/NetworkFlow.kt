@@ -3,20 +3,18 @@ package com.sysflow.sysflow.network.flow
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import com.sysflow.sysflow.ObservedState
 import com.sysflow.sysflow.network.NetworkState
 import com.sysflow.sysflow.network.callback.NetworkCallback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.stateIn
 
 internal fun Context.networkFlow(
     scope: CoroutineScope,
-): StateFlow<NetworkState> {
+): ObservedState<NetworkState> {
     val connectivityManager = getSystemService(ConnectivityManager::class.java)
-    return callbackFlow {
+    val upstream = callbackFlow {
         trySend(connectivityManager.readNetworkState())
         val callback = NetworkCallback(
             onChanged = {
@@ -25,11 +23,8 @@ internal fun Context.networkFlow(
         )
         connectivityManager.registerDefaultNetworkCallback(callback)
         awaitClose { connectivityManager.unregisterNetworkCallback(callback) }
-    }.stateIn(
-        scope = scope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = connectivityManager.readNetworkState(),
-    )
+    }
+    return ObservedState(scope, connectivityManager.readNetworkState(), upstream)
 }
 
 private fun ConnectivityManager.readNetworkState(): NetworkState {

@@ -3,30 +3,27 @@ package com.sysflow.sysflow.battery.flow
 import android.content.Context
 import android.os.BatteryManager
 import android.os.PowerManager
+import com.sysflow.sysflow.ObservedState
 import com.sysflow.sysflow.battery.BatteryPercent
 import com.sysflow.sysflow.battery.BatteryState
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 
 internal fun Context.batteryFlow(
     scope: CoroutineScope,
-): StateFlow<BatteryState> = combine(
-    batteryChanges(),
-    powerSaveModeChanges(),
-) { battery, powerSaveMode ->
-    BatteryState(
-        percent = battery.percent,
-        isCharging = battery.isCharging,
-        isPowerSaveMode = powerSaveMode,
-    )
-}.stateIn(
-    scope = scope,
-    started = SharingStarted.WhileSubscribed(5_000),
-    initialValue = readBatteryState(),
-)
+): ObservedState<BatteryState> {
+    val upstream = combine(
+        batteryChanges(),
+        powerSaveModeChanges(),
+    ) { battery, powerSaveMode ->
+        BatteryState(
+            percent = battery.percent,
+            isCharging = battery.isCharging,
+            isPowerSaveMode = powerSaveMode,
+        )
+    }
+    return ObservedState(scope, readBatteryState(), upstream)
+}
 
 private fun Context.readBatteryState(): BatteryState {
     val batteryManager = getSystemService(Context.BATTERY_SERVICE) as BatteryManager

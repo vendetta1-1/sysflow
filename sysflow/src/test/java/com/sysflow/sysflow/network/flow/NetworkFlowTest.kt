@@ -129,7 +129,7 @@ class NetworkFlowTest {
     fun `reads fresh state after upstream restart`() = runTest {
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
         try {
-            val flow = context.networkFlow(scope)
+            val flow = context.networkFlow(scope).state
 
             flow.test {
                 awaitItem().hasInternet shouldBe false
@@ -163,7 +163,7 @@ class NetworkFlowTest {
     private suspend fun TestScope.withNetworkFlow(block: suspend (Flow<NetworkState>) -> Unit) {
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
         try {
-            block(context.networkFlow(scope))
+            block(context.networkFlow(scope).state)
         } finally {
             scope.cancel()
         }
