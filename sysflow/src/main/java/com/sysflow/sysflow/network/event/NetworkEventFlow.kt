@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 
-fun networkEventFlow(
+internal fun networkEventFlow(
     network: StateFlow<NetworkState>,
 ): Flow<NetworkEvent> = network
     .map { it.isOnline }
