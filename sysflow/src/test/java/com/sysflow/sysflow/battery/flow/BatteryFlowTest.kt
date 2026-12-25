@@ -154,7 +154,7 @@ class BatteryFlowTest {
     private suspend fun TestScope.withBatteryFlow(block: suspend (Flow<BatteryState>) -> Unit) {
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
         try {
-            block(context.batteryFlow(scope))
+            block(context.batteryFlow(scope).state)
         } finally {
             scope.cancel()
         }

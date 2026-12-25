@@ -2,14 +2,13 @@ package com.sysflow.sysflow.battery.event
 
 import com.sysflow.sysflow.battery.BatteryState
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 
 internal fun batteryEventFlow(
-    battery: StateFlow<BatteryState>,
+    battery: Flow<BatteryState>,
 ): Flow<BatteryEvent> = merge(
     flows = arrayOf(
         onChargingChanged(battery),
@@ -18,7 +17,7 @@ internal fun batteryEventFlow(
 )
 
 private fun onChargingChanged(
-    battery: StateFlow<BatteryState>,
+    battery: Flow<BatteryState>,
 ): Flow<BatteryEvent> = battery
     .map { it.isCharging }
     .distinctUntilChanged()
@@ -28,7 +27,7 @@ private fun onChargingChanged(
     }
 
 private fun onPowerSaveModeChanged(
-    battery: StateFlow<BatteryState>,
+    battery: Flow<BatteryState>,
 ): Flow<BatteryEvent> = battery
     .map { it.isPowerSaveMode }
     .distinctUntilChanged()

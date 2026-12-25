@@ -3,13 +3,17 @@ package com.sysflow.sysflow
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.os.Looper
 import android.os.PowerManager
 import app.cash.turbine.test
 import com.sysflow.sysflow.battery.BatteryPercent
 import com.sysflow.sysflow.battery.BatteryState
+import com.sysflow.sysflow.battery.event.BatteryEvent
 import com.sysflow.sysflow.network.NetworkState
+import com.sysflow.sysflow.network.event.NetworkEvent
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,6 +32,7 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.junit.jupiter.RobolectricExtension
+import org.robolectric.shadows.ShadowNetworkCapabilities
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(RobolectricExtension::class)
@@ -148,6 +153,104 @@ class SysFlowTest {
             )
         } finally {
             scope.cancel()
+        }
+    }
+
+    @Test
+    fun `events emits ChargingStarted on battery broadcast`() = runTest {
+        shadowOf(batteryManager).setIsCharging(false)
+        val sysFlow = SysFlow(context, backgroundScope)
+        sysFlow.events.test {
+            runCurrent()
+            expectNoEvents()
+            context.sendBroadcast(batteryIntent(42, BatteryManager.BATTERY_STATUS_CHARGING))
+            shadowOf(Looper.getMainLooper()).idle()
+            awaitItem() shouldBe BatteryEvent.ChargingStarted
+            sysFlow.battery.value.isCharging shouldBe true
+        }
+    }
+
+    @Test
+    fun `battery and events share the same receivers`() = runTest {
+        val sysFlow = SysFlow(context, backgroundScope)
+        val collector = backgroundScope.launch { sysFlow.battery.collect {} }
+        runCurrent()
+        val receivers = shadowOf(application).registeredReceivers.toList()
+        receivers.size shouldBe 2
+        sysFlow.events.test {
+            runCurrent()
+            shadowOf(application).registeredReceivers.toList() shouldBe receivers
+        }
+        collector.cancelAndJoin()
+    }
+
+    @Test
+    fun `releases receivers after last event subscriber leaves`() = runTest {
+        val sysFlow = SysFlow(context, backgroundScope)
+        sysFlow.events.test {
+            runCurrent()
+            shadowOf(application).registeredReceivers.size shouldBe 2
+        }
+        // Both events and battery keep their upstream alive for five seconds.
+        advanceTimeBy(9_999)
+        runCurrent()
+        shadowOf(application).registeredReceivers.size shouldBe 2
+        advanceTimeBy(1)
+        runCurrent()
+        shadowOf(application).registeredReceivers.isEmpty() shouldBe true
+    }
+
+    @Test
+    fun `does not emit stale charging events after observation restarts`() = runTest {
+        shadowOf(batteryManager).setIsCharging(false)
+        val sysFlow = SysFlow(context, backgroundScope)
+        sysFlow.events.test {
+            runCurrent()
+            sysFlow.battery.value.isCharging shouldBe false
+            expectNoEvents()
+        }
+        advanceTimeBy(10_000)
+        runCurrent()
+        shadowOf(application).registeredReceivers.isEmpty() shouldBe true
+        shadowOf(batteryManager).setIsCharging(true)
+
+        sysFlow.events.test {
+            runCurrent()
+            sysFlow.battery.value.isCharging shouldBe true
+            expectNoEvents()
+            context.sendBroadcast(batteryIntent(42, BatteryManager.BATTERY_STATUS_DISCHARGING))
+            shadowOf(Looper.getMainLooper()).idle()
+            awaitItem() shouldBe BatteryEvent.ChargingStopped
+        }
+    }
+
+    @Test
+    fun `does not emit stale network events after observation restarts`() = runTest {
+        val manager = context.getSystemService(ConnectivityManager::class.java)
+        val network = checkNotNull(manager.activeNetwork)
+        val capabilities = ShadowNetworkCapabilities.newInstance()
+        shadowOf(capabilities).addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(capabilities).addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        shadowOf(manager).setNetworkCapabilities(network, capabilities)
+        val sysFlow = SysFlow(context, backgroundScope)
+        sysFlow.events.test {
+            runCurrent()
+            sysFlow.network.value.isOnline shouldBe true
+            expectNoEvents()
+        }
+        advanceTimeBy(10_000)
+        runCurrent()
+        shadowOf(manager).networkCallbacks.isEmpty() shouldBe true
+        shadowOf(manager).setNetworkCapabilities(network, ShadowNetworkCapabilities.newInstance())
+        shadowOf(Looper.getMainLooper()).idle()
+
+        sysFlow.events.test {
+            runCurrent()
+            sysFlow.network.value.isOnline shouldBe false
+            expectNoEvents()
+            shadowOf(manager).setNetworkCapabilities(network, capabilities)
+            shadowOf(Looper.getMainLooper()).idle()
+            awaitItem() shouldBe NetworkEvent.NetworkRestored
         }
     }
 

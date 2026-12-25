@@ -21,14 +21,17 @@ class SysFlow internal constructor(
     private val scope: CoroutineScope,
 ) {
 
-    val battery: StateFlow<BatteryState> = context.batteryFlow(scope)
+    private val batterySource = context.batteryFlow(scope)
+    private val networkSource = context.networkFlow(scope)
 
-    val network: StateFlow<NetworkState> = context.networkFlow(scope)
+    val battery: StateFlow<BatteryState> = batterySource.state
+
+    val network: StateFlow<NetworkState> = networkSource.state
 
     val events: SharedFlow<SystemEvent> = eventsFlow(
         scope = scope,
-        battery = battery,
-        network = network,
+        battery = batterySource.readings,
+        network = networkSource.readings,
     )
 
     companion object {
